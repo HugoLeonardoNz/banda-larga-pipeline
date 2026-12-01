@@ -1,0 +1,23 @@
+# Grafana local com o mesmo painel publicado no Grafana Cloud.
+#   docker compose -f observabilidade/grafana/docker-compose.yml up -d
+#   python -m http.server 8700 --directory observabilidade   (serve o run_log local)
+#   http://localhost:3300  (entra sem login, só leitura)
+services:
+  grafana:
+    image: grafana/grafana-oss:13.0.2
+    container_name: banda-larga-grafana
+    ports:
+      - "127.0.0.1:3300:3000"
+    environment:
+      GF_INSTALL_PLUGINS: yesoreyeram-infinity-datasource
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_USERS_DEFAULT_THEME: dark
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/paineis/pipeline.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./paineis:/var/lib/grafana/paineis:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

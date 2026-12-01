@@ -1,0 +1,1092 @@
+{
+  "uid": "banda-larga-pipeline",
+  "title": "Pipeline Banda Larga Brasil",
+  "tags": [
+    "pipeline",
+    "anatel",
+    "dbt"
+  ],
+  "timezone": "America/Sao_Paulo",
+  "editable": false,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "refresh": "1h",
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "### Pipeline Banda Larga Brasil · saúde de cada execução\nCada execução do pipeline (ANATEL → bronze → dbt → marts) grava uma linha no [`run_log.json`](https://github.com/HugoLeonardoNz/banda-larga-pipeline/blob/main/observabilidade/run_log.json). Este painel lê esse arquivo direto do GitHub: sem banco, sem servidor. Painel gerado por código em `tools/gerar_painel_grafana.py`."
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Última execução",
+      "description": "Resultado da execução mais recente.",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 5,
+        "h": 5
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "run_log"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "run_log"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${fonte}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "inicio",
+              "text": "Início",
+              "type": "timestamp"
+            },
+            {
+              "selector": "status",
+              "text": "Status",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "transparent": true,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Status$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 44
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#4a83e8",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "sucesso": {
+                  "text": "Sucesso",
+                  "color": "#4a83e8",
+                  "index": 0
+                },
+                "alerta": {
+                  "text": "Com alerta",
+                  "color": "#d08a3c",
+                  "index": 1
+                },
+                "falha": {
+                  "text": "Falhou",
+                  "color": "#e0604f",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Dias desde o dado mais novo",
+      "description": "Dias entre hoje e o 1º dia do mês mais recente publicado. A ANATEL publica com ~2 meses de atraso; acima de 100 dias, a fonte atrasou ou o pipeline parou de rodar.",
+      "gridPos": {
+        "x": 5,
+        "y": 4,
+        "w": 5,
+        "h": 5
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "run_log"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "run_log"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${fonte}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "inicio",
+              "text": "Início",
+              "type": "timestamp"
+            },
+            {
+              "selector": "dias_desde_ultima_competencia",
+              "text": "Dias desde o dado mais novo",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "transparent": true,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Dias desde o dado mais novo$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 44
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#4a83e8",
+                "value": null
+              },
+              {
+                "color": "#d08a3c",
+                "value": 100
+              },
+              {
+                "color": "#e0604f",
+                "value": 130
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Testes de dado ok",
+      "description": "Testes do dbt que passaram na última execução.",
+      "gridPos": {
+        "x": 10,
+        "y": 4,
+        "w": 5,
+        "h": 5
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "run_log"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "run_log"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${fonte}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "inicio",
+              "text": "Início",
+              "type": "timestamp"
+            },
+            {
+              "selector": "testes_ok",
+              "text": "Testes ok",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "transparent": true,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Testes ok$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 44
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#4a83e8",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Testes com alerta",
+      "description": "Alertas não derrubam a carga, mas pedem olho humano.",
+      "gridPos": {
+        "x": 15,
+        "y": 4,
+        "w": 4,
+        "h": 5
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "run_log"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "run_log"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${fonte}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "inicio",
+              "text": "Início",
+              "type": "timestamp"
+            },
+            {
+              "selector": "testes_alerta",
+              "text": "Alertas",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "transparent": true,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Alertas$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 44
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#4a83e8",
+                "value": null
+              },
+              {
+                "color": "#d08a3c",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Diferença p/ total oficial",
+      "description": "Soma dos acessos no gold menos o total oficial publicado pela ANATEL. Tem que ser zero.",
+      "gridPos": {
+        "x": 19,
+        "y": 4,
+        "w": 5,
+        "h": 5
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "run_log"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "run_log"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${fonte}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "inicio",
+              "text": "Início",
+              "type": "timestamp"
+            },
+            {
+              "selector": "diferenca_oficial",
+              "text": "Diferença p/ total oficial",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "transparent": true,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Diferença p/ total oficial$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 44
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#e0604f",
+                "value": null
+              },
+              {
+                "color": "#4a83e8",
+                "value": 0
+              },
+              {
+                "color": "#e0604f",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Duração da execução",
+      "description": "Segundos de ponta a ponta.",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "run_log"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "run_log"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${fonte}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "inicio",
+              "text": "Início",
+              "type": "timestamp"
+            },
+            {
+              "selector": "status",
+              "text": "Status",
+              "type": "string"
+            },
+            {
+              "selector": "duracao_s",
+              "text": "Duração (s)",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "transparent": true,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4a83e8"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 0,
+            "lineWidth": 2,
+            "fillOpacity": 85,
+            "pointSize": 7,
+            "showPoints": "always",
+            "gradientMode": "none",
+            "axisBorderShow": false,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Download: o que baixou × tamanho da fonte",
+      "description": "A leitura por faixa de bytes baixa só o arquivo que mudou. A barra azul é o que veio pela rede.",
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "run_log"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "run_log"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${fonte}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "inicio",
+              "text": "Início",
+              "type": "timestamp"
+            },
+            {
+              "selector": "status",
+              "text": "Status",
+              "type": "string"
+            },
+            {
+              "selector": "mb_baixados",
+              "text": "MB baixados",
+              "type": "number"
+            },
+            {
+              "selector": "mb_fonte",
+              "text": "MB da fonte",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "transparent": true,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decmbytes",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4a83e8"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 0,
+            "lineWidth": 2,
+            "fillOpacity": 85,
+            "pointSize": 7,
+            "showPoints": "always",
+            "gradientMode": "none",
+            "axisBorderShow": false,
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "MB da fonte"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6b6560"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Linhas na bronze",
+      "description": "Crescimento esperado: ~650 mil linhas por mês novo.",
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "run_log"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "run_log"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${fonte}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "inicio",
+              "text": "Início",
+              "type": "timestamp"
+            },
+            {
+              "selector": "status",
+              "text": "Status",
+              "type": "string"
+            },
+            {
+              "selector": "linhas_bronze",
+              "text": "Linhas na bronze",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "transparent": true,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4a83e8"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "barAlignment": 0,
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "pointSize": 7,
+            "showPoints": "always",
+            "gradientMode": "none",
+            "axisBorderShow": false,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Testes ok × alertas",
+      "description": "Testes do dbt por execução.",
+      "gridPos": {
+        "x": 12,
+        "y": 17,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "run_log"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "run_log"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${fonte}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "inicio",
+              "text": "Início",
+              "type": "timestamp"
+            },
+            {
+              "selector": "status",
+              "text": "Status",
+              "type": "string"
+            },
+            {
+              "selector": "testes_ok",
+              "text": "Testes ok",
+              "type": "number"
+            },
+            {
+              "selector": "testes_alerta",
+              "text": "Alertas",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "transparent": true,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4a83e8"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 0,
+            "lineWidth": 2,
+            "fillOpacity": 85,
+            "pointSize": 7,
+            "showPoints": "always",
+            "gradientMode": "none",
+            "axisBorderShow": false,
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alertas"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6b6560"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Execuções",
+      "description": "Histórico completo, mais recente primeiro.",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "run_log"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "run_log"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${fonte}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "inicio",
+              "text": "Início",
+              "type": "timestamp"
+            },
+            {
+              "selector": "status",
+              "text": "Status",
+              "type": "string"
+            },
+            {
+              "selector": "gatilho",
+              "text": "Gatilho",
+              "type": "string"
+            },
+            {
+              "selector": "duracao_s",
+              "text": "Duração (s)",
+              "type": "number"
+            },
+            {
+              "selector": "mb_baixados",
+              "text": "MB baixados",
+              "type": "number"
+            },
+            {
+              "selector": "mb_fonte",
+              "text": "MB da fonte",
+              "type": "number"
+            },
+            {
+              "selector": "arquivos_carregados",
+              "text": "Arquivos novos",
+              "type": "number"
+            },
+            {
+              "selector": "linhas_bronze",
+              "text": "Linhas na bronze",
+              "type": "number"
+            },
+            {
+              "selector": "testes_ok",
+              "text": "Testes ok",
+              "type": "number"
+            },
+            {
+              "selector": "testes_alerta",
+              "text": "Alertas",
+              "type": "number"
+            },
+            {
+              "selector": "testes_falha",
+              "text": "Falhas",
+              "type": "number"
+            },
+            {
+              "selector": "diferenca_oficial",
+              "text": "Diferença p/ total oficial",
+              "type": "number"
+            },
+            {
+              "selector": "dias_desde_ultima_competencia",
+              "text": "Dias desde o dado mais novo",
+              "type": "number"
+            },
+            {
+              "selector": "ultima_competencia",
+              "text": "Dado até",
+              "type": "string"
+            },
+            {
+              "selector": "erro",
+              "text": "Erro",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "transparent": true,
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Início": 0,
+              "Status": 1,
+              "Gatilho": 2,
+              "Duração (s)": 3,
+              "MB baixados": 4,
+              "MB da fonte": 5,
+              "Arquivos novos": 6,
+              "Linhas na bronze": 7,
+              "Testes ok": 8,
+              "Alertas": 9,
+              "Falhas": 10,
+              "Diferença p/ total oficial": 11,
+              "Dias desde o dado mais novo": 12,
+              "Dado até": 13,
+              "Erro": 14
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Início",
+            "desc": true
+          }
+        ],
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "sucesso": {
+                        "text": "Sucesso",
+                        "color": "#4a83e8",
+                        "index": 0
+                      },
+                      "alerta": {
+                        "text": "Com alerta",
+                        "color": "#d08a3c",
+                        "index": 1
+                      },
+                      "falha": {
+                        "text": "Falhou",
+                        "color": "#e0604f",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "fonte",
+        "label": "Fonte do run_log",
+        "type": "textbox",
+        "hide": 2,
+        "query": "https://raw.githubusercontent.com/HugoLeonardoNz/banda-larga-pipeline/main/observabilidade/run_log.json",
+        "current": {
+          "text": "https://raw.githubusercontent.com/HugoLeonardoNz/banda-larga-pipeline/main/observabilidade/run_log.json",
+          "value": "https://raw.githubusercontent.com/HugoLeonardoNz/banda-larga-pipeline/main/observabilidade/run_log.json"
+        }
+      }
+    ]
+  }
+}

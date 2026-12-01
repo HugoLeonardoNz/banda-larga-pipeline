@@ -1,0 +1,101 @@
+version: 2
+
+# Os marts são a interface com o app e com quem mais ler o dado: têm contrato.
+# Mudar nome ou tipo de coluna aqui quebra o build antes de quebrar o painel.
+
+models:
+  - name: mart_brasil_mensal
+    description: Série nacional mensal com a reconciliação contra o total oficial da ANATEL.
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: competencia, data_type: date, data_tests: [unique, not_null]}
+      - {name: acessos, data_type: hugeint}
+      - {name: acessos_fibra, data_type: hugeint}
+      - name: pct_fibra
+        data_type: double
+        data_tests: [{entre: {arguments: {minimo: 0, maximo: 1}}}]
+      - {name: acessos_pequeno_porte, data_type: hugeint}
+      - name: pct_pequeno_porte
+        data_type: double
+        data_tests: [{entre: {arguments: {minimo: 0, maximo: 1}}}]
+      - name: pct_100mbps_mais
+        data_type: double
+        data_tests: [{entre: {arguments: {minimo: 0, maximo: 1}}}]
+      - {name: prestadoras, data_type: bigint}
+      - {name: municipios, data_type: bigint}
+      - {name: acessos_oficial, data_type: bigint}
+      - {name: diferenca_oficial, data_type: hugeint}
+
+  - name: mart_meio_acesso_mensal
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - grao: {arguments: {colunas: [competencia, meio_acesso]}}
+    columns:
+      - {name: competencia, data_type: date, data_tests: [not_null]}
+      - {name: meio_acesso, data_type: varchar, data_tests: [not_null]}
+      - {name: acessos, data_type: hugeint}
+      - name: participacao
+        data_type: double
+        data_tests: [{entre: {arguments: {minimo: 0, maximo: 1}}}]
+
+  - name: mart_uf_mensal
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - grao: {arguments: {colunas: [competencia, uf]}}
+    columns:
+      - {name: competencia, data_type: date}
+      - name: uf
+        data_type: varchar
+        data_tests: [{formato: {arguments: {regex: '^[A-Z]{2}$'}}}]
+      - {name: acessos, data_type: hugeint}
+      - {name: pct_fibra, data_type: double}
+      - {name: pct_pequeno_porte, data_type: double}
+
+  - name: mart_municipios
+    description: Retrato de cada município na última competência, com HHI e líder.
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: cod_municipio, data_type: varchar, data_tests: [unique, not_null]}
+      - {name: municipio, data_type: varchar, data_tests: [not_null]}
+      - {name: uf, data_type: varchar}
+      - {name: competencia, data_type: date}
+      - {name: acessos, data_type: hugeint}
+      - {name: acessos_12m_atras, data_type: hugeint}
+      - {name: crescimento_12m, data_type: double}
+      - name: pct_fibra
+        data_type: double
+        data_tests: [{entre: {arguments: {minimo: 0, maximo: 1}}}]
+      - name: pct_pequeno_porte
+        data_type: double
+        data_tests: [{entre: {arguments: {minimo: 0, maximo: 1}}}]
+      - {name: concorrentes, data_type: bigint}
+      - name: hhi
+        data_type: integer
+        data_tests: [not_null, {entre: {arguments: {minimo: 0, maximo: 10000}}}]
+      - name: faixa_concentracao
+        data_type: varchar
+        data_tests:
+          - accepted_values: {arguments: {values: ['Competitivo', 'Moderado', 'Concentrado']}}
+      - {name: lider, data_type: varchar, data_tests: [not_null]}
+      - {name: share_lider, data_type: double}
+      - name: densidade
+        data_type: double
+        description: Acessos por 100 habitantes, como a ANATEL publica (Brasil, set/2026 = 27,2). Município sem densidade publicada vira alerta.
+        data_tests: [{not_null: {config: {severity: warn}}}]
+
+  - name: mart_concorrentes
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - grao: {arguments: {colunas: [competencia, concorrente]}}
+    columns:
+      - {name: competencia, data_type: date}
+      - {name: concorrente, data_type: varchar, data_tests: [not_null]}
+      - {name: top10, data_type: boolean}
+      - {name: acessos, data_type: hugeint}
+      - {name: acessos_mes, data_type: hugeint}
+      - {name: participacao, data_type: double}

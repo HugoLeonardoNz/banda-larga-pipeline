@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt -r app/requirements.txt pip-audit
+
+      - name: Testes da ingestão
+        run: python -m pytest -q
+
+      - name: Projeto dbt compila
+        working-directory: dbt
+        run: dbt parse --profiles-dir .
+
+      - name: App abre e lê os marts sem erro
+        run: |
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          at = AppTest.from_file("app/streamlit_app.py", default_timeout=60).run()
+          assert not at.exception, at.exception
+          PY
+
+      - name: Dependências sem vulnerabilidade conhecida
+        run: pip-audit -r requirements.txt -r app/requirements.txt
+
+      - name: Segredos
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,74 @@
+name: pipeline
+
+# Toda segunda de manhã, e quando alguém mandar rodar. Num mês sem novidade a
+# execução lê só o índice do zip da ANATEL (3 KB), vê que nada mudou e sai em
+# menos de um minuto; quando a ANATEL publica o mês novo, baixa só os arquivos
+# que mudaram (~120 MB) em vez do zip inteiro (1,07 GB).
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Recarregar a bronze inteira"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  rodar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # A bronze e o manifesto passam de uma execução para a outra pelo cache.
+      # Sem eles (primeira execução, cache expirado), o pipeline baixa tudo de
+      # novo e chega ao mesmo resultado: o cache é atalho, não fonte de verdade.
+      - name: Restaurar bronze e manifesto
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/bronze
+            data/estado
+          key: bronze-${{ github.run_id }}
+          restore-keys: bronze-
+
+      - name: Rodar pipeline
+        id: pipeline
+        run: python -m pipeline ${{ inputs.forcar && '--forcar' || '' }}
+
+      - name: Guardar bronze e manifesto
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/bronze
+            data/estado
+          key: bronze-${{ github.run_id }}
+
+      # O run_log sobe sempre, inclusive quando a execução falha: é o que o
+      # Grafana lê. Os marts só sobem quando tudo passou.
+      - name: Publicar resultado
+        if: always()
+        run: |
+          git config user.name "pipeline-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add observabilidade/run_log.json
+          if [ "${{ steps.pipeline.outcome }}" = "success" ]; then git add app/dados; fi
+          git diff --cached --quiet && exit 0
+          git commit -m "dados: execução ${{ github.run_id }} (${{ steps.pipeline.outcome }})"
+          git push

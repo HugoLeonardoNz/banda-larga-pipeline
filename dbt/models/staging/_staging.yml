@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: stg_anatel__acessos
+    description: Uma linha da ANATEL, tipada. Não agrega nem descarta nada.
+    columns:
+      - name: competencia
+        data_tests: [not_null]
+      - name: cod_municipio
+        data_tests:
+          - not_null
+          - formato:
+              arguments: {regex: '^[0-9]{7}$'}
+      - name: cnpj
+        data_tests: [not_null]
+      - name: acessos
+        data_tests:
+          - not_null
+          - entre: {arguments: {minimo: 0, maximo: 100000000}}
+      - name: meio_acesso
+        description: >
+          Meio físico. Categoria nova vira alerta, não erro, para a carga não parar
+          por um rótulo. "Indeterminado" existe só de jan a mai/2021 (2,6 mi de
+          acessos), achado pelo próprio alerta na primeira carga.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Fibra', 'Cabo Coaxial', 'Cabo Metálico', 'Rádio', 'Satélite', 'LTE', 'Indeterminado']
+              config: {severity: warn}
+      - name: porte
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Pequeno Porte', 'Grande Porte']
+
+  - name: stg_anatel__total_oficial
+    columns:
+      - name: competencia
+        data_tests: [unique, not_null]
+
+  - name: stg_anatel__densidade
+    data_tests:
+      - grao:
+          arguments:
+            colunas: [competencia, cod_municipio]

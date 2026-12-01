@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: anatel
+    description: >
+      Dados abertos da ANATEL, painel "Acessos — Banda Larga Fixa", carregados
+      na bronze pelo pipeline/ingestao.py (Parquet, todas as colunas em texto).
+    tables:
+      - name: acessos
+        description: Um Parquet por arquivo do zip; os layouts v1 (até 2020) e v2 (2021+) convivem.
+        config:
+          external_location: "read_parquet('{{ env_var('BL_BRONZE', '../data/bronze') }}/acessos/*.parquet', union_by_name = true)"
+      - name: total_oficial
+        description: Total de acessos do Brasil por mês, publicado pela própria ANATEL. Usado só para reconciliar.
+        config:
+          external_location: "read_parquet('{{ env_var('BL_BRONZE', '../data/bronze') }}/total_oficial.parquet')"
+      - name: densidade
+        description: Acessos por 100 habitantes, calculado pela ANATEL, por município, UF e Brasil.
+        config:
+          external_location: "read_parquet('{{ env_var('BL_BRONZE', '../data/bronze') }}/densidade.parquet')"

@@ -1,0 +1,26 @@
+name: banda_larga
+version: "1.0.0"
+config-version: 2
+profile: banda_larga
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Tolerância da reconciliação com o total oficial da ANATEL (fração).
+  tolerancia_reconciliacao: 0.001
+  # Queda mês a mês acima disso vira alerta (não derruba a carga).
+  queda_maxima_mensal: 0.05
+
+models:
+  banda_larga:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
