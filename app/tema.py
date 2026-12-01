@@ -49,6 +49,7 @@ def _template() -> go.layout.Template:
         yaxis=dict(gridcolor=FIO, zeroline=False, linecolor="rgba(0,0,0,0)", ticks="", tickfont=dict(family=MONO, size=11, color=TINTA3)),
         legend=dict(font=dict(color=TINTA2, size=12), bgcolor="rgba(0,0,0,0)", orientation="h", y=1.08, x=0),
         hovermode="x unified",
+        separators=",.",
     )
     return t
 

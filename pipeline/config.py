@@ -33,7 +33,7 @@ ANO_INICIAL = int(os.environ.get("BL_ANO_INICIAL", "2019"))
 
 # Membros do zip que o pipeline lê. O formato "longo" (uma linha por mês) é o
 # único usado; os arquivos "_Colunas" trazem o mesmo dado em largura e ficam de fora.
-_LONGO = re.compile(r"^Acessos_Banda_Larga_Fixa_(\d{4})(?:-(\d{4}))?\.csv$")
+_LONGO = re.compile(r"^Acessos_Banda_Larga_Fixa_(\d{4})(?:-(\d{4}))?\.csv\Z")
 MEMBRO_TOTAL = "Acessos_Banda_Larga_Fixa_Total.csv"
 MEMBRO_DENSIDADE = "Densidade_Banda_Larga_Fixa.csv"
 

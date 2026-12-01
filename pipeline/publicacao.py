@@ -35,7 +35,7 @@ def publicar() -> dict:
             tmp = destino.with_suffix(".parquet.tmp")
             con.execute(f"COPY main.{mart} TO '{tmp.as_posix()}' (FORMAT parquet, COMPRESSION zstd)")
             os.replace(tmp, destino)
-            linhas[mart] = con.execute(f"SELECT count(*) FROM main.{mart}").fetchone()[0]
+            linhas[mart] = con.execute(f"SELECT count(*) FROM main.{mart}").fetchone()[0]  # noqa: S608 mart vem da lista fixa MARTS
         ultima, acessos, dif = con.execute(
             "SELECT competencia, acessos, diferenca_oficial FROM main.mart_brasil_mensal "
             "ORDER BY competencia DESC LIMIT 1"

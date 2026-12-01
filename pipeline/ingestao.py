@@ -135,7 +135,7 @@ def _csv_para_parquet(csv: Path, nome: str, crc: int, destino: Path) -> int:
                 FROM read_csv(?, delim=';', header=true, all_varchar=true,
                               names=[{nomes}], quote='"', strict_mode=true)
             ) TO '{tmp.as_posix()}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 500000)
-            """,
+            """,  # noqa: S608 nome passa pelo regex do escopo e colunas == esquema fixo
             [str(csv)],
         )
         linhas = con.execute("SELECT count(*) FROM read_parquet(?)", [tmp.as_posix()]).fetchone()[0]

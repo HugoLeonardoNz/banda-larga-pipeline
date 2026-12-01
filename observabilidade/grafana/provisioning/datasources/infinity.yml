@@ -9,5 +9,5 @@ datasources:
       # Só estes endereços podem ser lidos pela fonte: o run_log no GitHub e,
       # rodando local, o servidor de arquivos do próprio PC.
       allowedHosts:
-        - https://raw.githubusercontent.com
+        - https://raw.githubusercontent.com/HugoLeonardoNz/banda-larga-pipeline/
         - http://host.docker.internal:8700

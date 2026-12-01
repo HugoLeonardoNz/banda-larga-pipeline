@@ -5,6 +5,7 @@ número da tela vem de lá; nenhum é digitado aqui.
 """
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 
@@ -234,7 +235,7 @@ def mapa() -> None:
         colorbar=dict(thickness=10, len=0.6, outlinewidth=0, tickfont=dict(family=tema.MONO, size=10, color=tema.TINTA3),
                       tickformat=".0%" if faixa == [0, 1] else ",.0f"),
     ))
-    fig.update_geos(fitbounds="locations", visible=False, bgcolor="rgba(0,0,0,0)")
+    fig.update_geos(fitbounds="locations", visible=False, bgcolor="rgba(0,0,0,0)", projection_type="mercator")
     fig.update_layout(hovermode="closest", margin=dict(l=0, r=0, t=0, b=0))
     grafico(fig, 640)
     fonte(ORIGEM + " · malha municipal do IBGE")
@@ -285,14 +286,14 @@ def pipeline() -> None:
 
     if ult:
         selos = [
-            f'<span class="selo"><i></i>última execução {ult["inicio"][:10]}</span>',
+            f'<span class="selo"><i></i>última execução {html.escape(str(ult["inicio"])[:10])}</span>',
             f'<span class="selo"><i></i>{ult.get("testes_ok", 0)} testes passaram</span>',
             f'<span class="selo"><i></i>diferença para o total oficial: {num(ult.get("diferenca_oficial", 0))}</span>',
             f'<span class="selo"><i></i>{num(ult.get("linhas_bronze", 0))} linhas na bronze</span>',
-            f'<span class="selo"><i></i>{ult.get("mb_baixados", 0)} MB baixados de {ult.get("mb_fonte", 0)} MB</span>',
+            f'<span class="selo"><i></i>{num(float(ult.get("mb_baixados") or 0))} MB baixados de {num(float(ult.get("mb_fonte") or 0))} MB</span>',
         ]
         if ult.get("testes_alerta"):
-            selos.append(f'<span class="selo alerta"><i></i>{ult["testes_alerta"]} alerta(s)</span>')
+            selos.append(f'<span class="selo alerta"><i></i>{int(ult["testes_alerta"])} alerta(s)</span>')
         st.html("".join(selos))
 
     secao(
