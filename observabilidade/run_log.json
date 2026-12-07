@@ -101,5 +101,59 @@
   "status": "sucesso",
   "fim": "2026-12-01T02:37:59+00:00",
   "duracao_s": 39.6
+ },
+ {
+  "run_id": "0a80d9386e7d",
+  "inicio": "2026-12-07T22:26:31+00:00",
+  "gatilho": "schedule",
+  "commit": "1571a02",
+  "etapas_s": {
+   "ingestao": 58.0,
+   "dbt": 34.8,
+   "publicacao": 0.0
+  },
+  "fonte_last_modified": "Wed, 02 Dec 2026 10:34:50 GMT",
+  "mb_baixados": 846.9,
+  "mb_fonte": 1087.1,
+  "arquivos_carregados": 9,
+  "arquivos_pulados": 0,
+  "arquivos_novos": [
+   "Acessos_Banda_Larga_Fixa_2019-2020.csv",
+   "Acessos_Banda_Larga_Fixa_2021.csv",
+   "Acessos_Banda_Larga_Fixa_2022.csv",
+   "Acessos_Banda_Larga_Fixa_2023.csv",
+   "Acessos_Banda_Larga_Fixa_2024.csv",
+   "Acessos_Banda_Larga_Fixa_2025.csv",
+   "Acessos_Banda_Larga_Fixa_2026.csv",
+   "Acessos_Banda_Larga_Fixa_Total.csv",
+   "Densidade_Banda_Larga_Fixa.csv"
+  ],
+  "linhas_bronze": 48448975,
+  "modelos_ok": 11,
+  "testes_ok": 38,
+  "testes_alerta": 1,
+  "testes_falha": 0,
+  "erros": 0,
+  "problemas": [
+   {
+    "teste": "not_null_mart_municipios_densidade",
+    "status": "warn",
+    "linhas": 2
+   }
+  ],
+  "linhas_gold": {
+   "mart_brasil_mensal": 94,
+   "mart_meio_acesso_mensal": 499,
+   "mart_uf_mensal": 2538,
+   "mart_municipios": 5573,
+   "mart_concorrentes": 997
+  },
+  "ultima_competencia": "2026-10-01",
+  "acessos_ultima_competencia": 57120817,
+  "diferenca_oficial": 0,
+  "dias_desde_ultima_competencia": 67,
+  "status": "alerta",
+  "fim": "2026-12-07T22:28:04+00:00",
+  "duracao_s": 92.9
  }
 ]
