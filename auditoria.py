@@ -9,6 +9,7 @@ Sai com código 1 se algo não bater.
 from __future__ import annotations
 
 import json
+import os
 import re
 import statistics
 import sys
@@ -29,7 +30,8 @@ def confere(item: str, publicado: float, refeito: float, folga: float = 0.0) -> 
 
 
 def main() -> int:
-    con = duckdb.connect()
+    # O padrão do DuckDB é 80% da memória da máquina: no PC, com outras coisas abertas, tem teto.
+    con = duckdb.connect(config={} if os.environ.get("CI") else {"memory_limit": "3GB"})
     bronze = f"read_parquet('{(RAIZ / 'data/bronze/acessos').as_posix()}/*.parquet', union_by_name=true)"
     con.execute(f"""create table b as select ano::int * 100 + mes::int as am, cnpj, codigo_ibge_municipio as mun, uf, meio_de_acesso = 'Fibra' as fibra,
         grupo_economico as grupo, porte_da_prestadora as porte, coalesce(trim(tipo_de_produto) = 'M2M', false) as m2m, sum(acessos::bigint)::bigint as n from {bronze} group by all""")  # noqa: S608 caminho e colunas fixos no código, sem entrada externa
