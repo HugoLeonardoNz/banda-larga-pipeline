@@ -27,6 +27,7 @@ select
     b.prestadoras,
     b.municipios,
     o.acessos_oficial,
-    b.acessos - o.acessos_oficial                                  as diferenca_oficial
+    b.acessos - o.acessos_oficial                                  as diferenca_oficial,
+    b.competencia > (select competencia from {{ ref('int_mes_referencia') }}) as provisorio
 from base b
 left join {{ ref('stg_anatel__total_oficial') }} o using (competencia)

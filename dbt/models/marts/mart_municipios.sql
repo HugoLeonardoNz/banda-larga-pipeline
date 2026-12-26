@@ -3,7 +3,7 @@
 --
 -- Faixas do HHI no guia de concentração do CADE e do DoJ americano: abaixo de
 -- 1.500 é competitivo, de 1.500 a 2.500 é moderado, acima de 2.500 é concentrado.
-{% set ultima %}(select max(competencia) from {{ ref('int_acessos_municipio_mensal') }}){% endset %}
+{% set ultima %}(select competencia from {{ ref('int_mes_referencia') }}){% endset %}
 
 with fato as (
     select * from {{ ref('int_acessos_municipio_mensal') }}

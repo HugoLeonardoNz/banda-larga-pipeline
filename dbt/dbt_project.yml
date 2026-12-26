@@ -15,6 +15,8 @@ vars:
   tolerancia_reconciliacao: 0.001
   # Queda mês a mês acima disso vira alerta (não derruba a carga).
   queda_maxima_mensal: 0.05
+  # Parte das prestadoras que precisa ter reportado para o mês servir de retrato.
+  cobertura_minima: 0.98
 
 models:
   banda_larga:

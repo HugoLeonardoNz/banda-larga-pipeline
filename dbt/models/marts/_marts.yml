@@ -26,6 +26,7 @@ models:
       - {name: municipios, data_type: bigint}
       - {name: acessos_oficial, data_type: bigint}
       - {name: diferenca_oficial, data_type: hugeint}
+      - {name: provisorio, data_type: boolean, data_tests: [not_null]}
 
   - name: mart_meio_acesso_mensal
     config:

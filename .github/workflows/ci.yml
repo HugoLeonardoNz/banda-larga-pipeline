@@ -21,7 +21,7 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      - run: pip install -r requirements.txt -r app/requirements.txt pip-audit
+      - run: pip install -r requirements.txt pip-audit
 
       - name: Testes da ingestão
         run: python -m pytest -q
@@ -30,18 +30,15 @@ jobs:
         working-directory: dbt
         run: dbt parse --profiles-dir .
 
-      - name: App abre e lê os marts sem erro
-        run: |
-          python - <<'PY'
-          from streamlit.testing.v1 import AppTest
-          at = AppTest.from_file("app/streamlit_app.py", default_timeout=60).run()
-          assert not at.exception, at.exception
-          PY
-
       - name: Dependências sem vulnerabilidade conhecida
-        run: pip-audit -r requirements.txt -r app/requirements.txt
+        run: pip-audit -r requirements.txt
 
-      - name: Segredos
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # O binário direto, e não a action: a action falha no primeiro push de um
+  # repositório, porque procura o pai do commit inicial.
+  segredos:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/r" ghcr.io/gitleaks/gitleaks:v8.24.3 git /r --redact --no-banner

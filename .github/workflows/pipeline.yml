@@ -62,14 +62,14 @@ jobs:
           key: bronze-${{ github.run_id }}
 
       # O run_log sobe sempre, inclusive quando a execução falha: é o que o
-      # Grafana lê. Os marts só sobem quando tudo passou.
+      # página do projeto lê. Os marts só sobem quando tudo passou.
       - name: Publicar resultado
         if: always()
         run: |
           git config user.name "pipeline-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add observabilidade/run_log.json
-          if [ "${{ steps.pipeline.outcome }}" = "success" ]; then git add app/dados; fi
+          if [ "${{ steps.pipeline.outcome }}" = "success" ]; then git add app/dados saida; fi
           git diff --cached --quiet && exit 0
           git commit -m "dados: execução ${{ github.run_id }} (${{ steps.pipeline.outcome }})"
           git push

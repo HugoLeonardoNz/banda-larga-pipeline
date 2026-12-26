@@ -6,7 +6,7 @@
 Toda execução, boa ou ruim, deixa uma linha em observabilidade/run_log.json:
 quanto tempo cada etapa levou, quanto foi baixado, quantas linhas entraram,
 quantos testes passaram, de quando é o dado mais novo. É dali que o painel do
-Grafana lê. Execução que falha também grava a linha (com o erro) antes de sair
+página do projeto lê. Execução que falha também grava a linha (com o erro) antes de sair
 com código 1: falha que não aparece no painel é falha que ninguém vê.
 """
 from __future__ import annotations
@@ -24,6 +24,7 @@ from datetime import date, datetime, timezone
 from . import config
 from .ingestao import ingerir
 from .publicacao import publicar
+from .site import exportar
 
 HISTORICO_MAXIMO = 500
 
@@ -122,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
         pub = publicar()
         reg["etapas_s"]["publicacao"] = round(time.perf_counter() - t, 1)
         reg.update(pub)
+        exportar()
 
         ultima = date.fromisoformat(pub["ultima_competencia"])
         reg["dias_desde_ultima_competencia"] = (date.today() - ultima).days

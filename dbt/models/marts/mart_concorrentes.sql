@@ -2,7 +2,7 @@
 -- competência com a série inteira; o resto entra somado em duas linhas
 -- (demais grandes e demais pequenos), e a soma do mês continua fechando
 -- com o total.
-{% set ultima %}(select max(competencia) from {{ ref('int_acessos_municipio_mensal') }}){% endset %}
+{% set ultima %}(select competencia from {{ ref('int_mes_referencia') }}){% endset %}
 
 with por_concorrente as (
     select

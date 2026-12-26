@@ -18,7 +18,7 @@ ESTADO = DADOS / "estado"
 TEMP = DADOS / "temp"
 WAREHOUSE = DADOS / "warehouse.duckdb"
 
-# Saídas versionadas no git: o que o app e o Grafana leem.
+# Saídas versionadas no git: o que a página do projeto lê.
 APP_DADOS = RAIZ / "app" / "dados"
 RUN_LOG = RAIZ / "observabilidade" / "run_log.json"
 

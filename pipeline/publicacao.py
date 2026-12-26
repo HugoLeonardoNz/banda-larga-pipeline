@@ -38,7 +38,7 @@ def publicar() -> dict:
             linhas[mart] = con.execute(f"SELECT count(*) FROM main.{mart}").fetchone()[0]  # noqa: S608 mart vem da lista fixa MARTS
         ultima, acessos, dif = con.execute(
             "SELECT competencia, acessos, diferenca_oficial FROM main.mart_brasil_mensal "
-            "ORDER BY competencia DESC LIMIT 1"
+            "WHERE NOT provisorio ORDER BY competencia DESC LIMIT 1"
         ).fetchone()
     finally:
         con.close()
