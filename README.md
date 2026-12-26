@@ -3,9 +3,11 @@
 ![ci](https://github.com/HugoLeonardoNz/banda-larga-pipeline/actions/workflows/ci.yml/badge.svg)
 ![pipeline](https://github.com/HugoLeonardoNz/banda-larga-pipeline/actions/workflows/pipeline.yml/badge.svg)
 
-Pipeline de dados de ponta a ponta sobre o dado aberto da ANATEL: **48,4 milhões de linhas** de acessos de banda larga fixa (jan/2019 a out/2026), por município, empresa e meio de acesso. Ingestão incremental, bronze em Parquet, modelos em camadas com dbt, 41 testes de dado, orquestração semanal no GitHub Actions e painel em React. Custo: zero.
+Pipeline de dados de ponta a ponta sobre o dado aberto da ANATEL: **48,4 milhões de linhas** de acessos de banda larga fixa (jan/2019 a out/2026), por município, empresa e meio de acesso. Ingestão incremental, bronze em Parquet, modelos em camadas com dbt, 42 testes de dado, orquestração semanal no GitHub Actions e painel em React. Custo: zero.
 
 Painel: **[hugonazario.com/banda-larga](https://hugonazario.com/banda-larga/)**
+
+[![Painel](docs/painel.png)](https://hugonazario.com/banda-larga/)
 
 > Peça do portfólio de **Hugo Nazário**. Os outros projetos estão em **[hugonazario.com](https://hugonazario.com/)**.
 
@@ -16,7 +18,7 @@ Painel: **[hugonazario.com/banda-larga](https://hugonazario.com/banda-larga/)**
 | Acessos de banda larga fixa | **58,9 mi** |
 | Fatia da fibra | **19,3%** em jan/2019 → **81,2%** |
 | Fatia dos provedores de pequeno porte | **36,2%** em jan/2019 → **57,6%** |
-| Municípios com mercado concentrado (HHI > 2.500) | **85%** (4.762 de 5.571) |
+| Municípios com mercado concentrado (HHI > 2.500) | **85%** (4.763 de 5.571) |
 | Diferença entre o gold e o total oficial da ANATEL | **0** em todos os 94 meses |
 
 ## Arquitetura
@@ -32,7 +34,7 @@ dbt (DuckDB)
    staging        tipos, vírgula decimal, CNPJ normalizado          (views)
    intermediate   prestadora conformada, fato mês × município       (tabelas)
    marts          5 tabelas com contrato de coluna                  (tabelas)
-   │  41 testes: grão, faixas, valores aceitos, reconciliação com o total oficial,
+   │  42 testes: grão, faixas, valores aceitos, reconciliação com o total oficial,
    │  série sem buraco, participações fecham 100%, HHI na escala certa
    ▼
 app/dados/  5 Parquet (~420 KB) versionados
@@ -64,7 +66,14 @@ Achados da primeira carga, cada um virou regra documentada no código:
 | 2,6 mi de acessos com meio "Indeterminado", só de jan a mai/2021 | alerta de valores aceitos | virou valor conhecido, com data |
 | 3 CNPJs da Oi (5,2 mi de acessos) reclassificados de pequeno para grande porte em jan/2022 | inspeção da série (queda de 12 pontos num mês) | a série usa a classificação atual para todos os meses |
 | 23 CNPJs da mesma empresa contando como 23 concorrentes | conferência do HHI | agrupamento pela raiz do CNPJ |
+| Provedor que pula um mês de declaração: Mateus Leme (MG) foi de 15,7 mil para 6,2 mil acessos e voltou | EDA dos saltos mensais por cidade | cidade a mais de 25% da mediana de 6 meses sai marcada como instável (786 em ago/2026) |
+| Chip de máquina (M2M) contando como cliente: uma empresa era "dona" de Urupês (SP) com 16 mil deles | leitura da lista de cidades | M2M fora do retrato municipal; o total do país mantém, para bater com o oficial |
+| Lagoa Mirim e Lagoa dos Patos como município em out/2026 | contagem de códigos | mês provisório, não entra no retrato |
 | "Densidade" é por 100 habitantes, não por domicílio | conferência contra o valor do Brasil (27,2) | descrição corrigida no modelo |
+
+## Auditoria
+
+[`auditoria.py`](auditoria.py) refaz os números publicados a partir da bronze, sem dbt nem warehouse: total, fibra, porte, líder, HHI e leitura instável de cada um dos 5.571 municípios. São **16 conferências, todas batendo**. Roda no pipeline semanal, e se uma falhar nada é publicado. Resultado em [`observabilidade/auditoria.json`](observabilidade/auditoria.json).
 
 ## Observabilidade
 
@@ -93,6 +102,7 @@ A primeira execução baixa os arquivos de 2019 em diante (~816 MB comprimidos) 
 ## Estrutura
 
 ```
+auditoria.py        segunda conta, independente do pipeline
 pipeline/           ingestão (zip remoto, bronze, manifesto), orquestração, publicação
 dbt/                staging, intermediate, marts, seeds, testes genéricos e singulares
 app/                marts publicados + malha do IBGE

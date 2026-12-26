@@ -3,11 +3,14 @@
 --
 -- Faixas do HHI no guia de concentração do CADE e do DoJ americano: abaixo de
 -- 1.500 é competitivo, de 1.500 a 2.500 é moderado, acima de 2.500 é concentrado.
+--
+-- Sem M2M: em Urupês (SP) uma empresa de chip para máquina declarava 16 mil dos 19,7 mil
+-- acessos e saía como dona da cidade. O total do país mantém M2M, para bater com o oficial.
 {% set ultima %}(select competencia from {{ ref('int_mes_referencia') }}){% endset %}
 
 with fato as (
     select * from {{ ref('int_acessos_municipio_mensal') }}
-    where competencia in ({{ ultima }}, {{ ultima }} - interval 12 month)
+    where competencia in ({{ ultima }}, {{ ultima }} - interval 12 month) and not m2m
 ),
 
 atual as (select * from fato where competencia = {{ ultima }}),
@@ -57,6 +60,17 @@ nomes as (
     group by cod_municipio
 ),
 
+-- Provedor que pula um mês de declaração quase não mexe no país, mas derruba a cidade
+-- onde ele é grande: Mateus Leme (MG) caiu de 15,7 mil para 6,2 mil acessos em jul/2026 e
+-- voltou a 16,8 mil no mês seguinte. O número não é corrigido por conta própria:
+-- a cidade longe da própria mediana dos seis meses anteriores sai marcada.
+meses_anteriores as (
+    select cod_municipio, median(acessos)::double as mediana_6m from (
+        select cod_municipio, competencia, sum(acessos) as acessos from {{ ref('int_acessos_municipio_mensal') }}
+        where competencia >= {{ ultima }} - interval 6 month and competencia < {{ ultima }} and not m2m group by all
+    ) group by 1
+),
+
 lideres as (
     select distinct concorrente_id, concorrente_nome from {{ ref('int_prestadoras') }}
 )
@@ -78,10 +92,13 @@ select
          else 'Concentrado' end                                    as faixa_concentracao,
     l.concorrente_nome                                            as lider,
     c.share_lider,
-    d.densidade
+    d.densidade,
+    a.mediana_6m                                                  as acessos_mediana_6m,
+    coalesce(abs(t.acessos / a.mediana_6m - 1) > {{ var('salto_instavel') }}, false) as instavel
 from totais t
 join concentracao c using (cod_municipio)
 left join nomes n using (cod_municipio)
+left join meses_anteriores a using (cod_municipio)
 left join lideres l on l.concorrente_id = c.lider_id
 left join {{ ref('stg_anatel__densidade') }} d
        on d.cod_municipio = t.cod_municipio and d.competencia = {{ ultima }}

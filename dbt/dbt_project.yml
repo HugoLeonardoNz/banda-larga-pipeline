@@ -17,6 +17,8 @@ vars:
   queda_maxima_mensal: 0.05
   # Parte das prestadoras que precisa ter reportado para o mês servir de retrato.
   cobertura_minima: 0.98
+  # Distância da mediana de 6 meses a partir da qual a cidade sai marcada como instável.
+  salto_instavel: 0.25
 
 models:
   banda_larga:

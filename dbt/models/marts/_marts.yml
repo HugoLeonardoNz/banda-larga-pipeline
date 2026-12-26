@@ -87,6 +87,8 @@ models:
         data_type: double
         description: Acessos por 100 habitantes, como a ANATEL publica (Brasil, set/2026 = 27,2). Município sem densidade publicada vira alerta.
         data_tests: [{not_null: {config: {severity: warn}}}]
+      - {name: acessos_mediana_6m, data_type: double}
+      - {name: instavel, data_type: boolean, data_tests: [not_null]}
 
   - name: mart_concorrentes
     config:

@@ -30,7 +30,7 @@ CONSULTAS = {
         from mart_concorrentes where competencia = (select max(competencia) from mart_municipios) order by acessos desc""",
     "municipio": """select cod_municipio as cod, municipio as nome, uf, acessos::bigint as acessos, round(pct_fibra, 3) as fibra,
         round(pct_pequeno_porte, 3) as pequenos, hhi, concorrentes, lider, round(share_lider, 3) as parte_lider,
-        round(densidade, 1) as densidade from mart_municipios order by cod""",
+        round(densidade, 1) as densidade, instavel, round(acessos_mediana_6m)::bigint as mediana_6m from mart_municipios order by cod""",
 }
 
 
