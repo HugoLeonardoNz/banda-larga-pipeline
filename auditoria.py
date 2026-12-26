@@ -32,7 +32,7 @@ def main() -> int:
     con = duckdb.connect()
     bronze = f"read_parquet('{(RAIZ / 'data/bronze/acessos').as_posix()}/*.parquet', union_by_name=true)"
     con.execute(f"""create table b as select ano::int * 100 + mes::int as am, cnpj, codigo_ibge_municipio as mun, uf, meio_de_acesso = 'Fibra' as fibra,
-        grupo_economico as grupo, porte_da_prestadora as porte, coalesce(trim(tipo_de_produto) = 'M2M', false) as m2m, sum(acessos::bigint)::bigint as n from {bronze} group by all""")
+        grupo_economico as grupo, porte_da_prestadora as porte, coalesce(trim(tipo_de_produto) = 'M2M', false) as m2m, sum(acessos::bigint)::bigint as n from {bronze} group by all""")  # noqa: S608 caminho e colunas fixos no código, sem entrada externa
     so_digitos = lambda s: re.sub(r"\D", "", s).zfill(14)  # noqa: E731
 
     # Cadastro de cada CNPJ no mês mais novo em que aparece; no empate vale o maior volume numa linha.
@@ -57,10 +57,10 @@ def main() -> int:
     confere("Brasil: maior diferença em acessos", 0, max(abs(tot[a] - v) for a, v in zip(ams, br["acessos"], strict=True)))
     confere("Brasil: maior diferença na parte da fibra", 0, max(abs(fib[a] / tot[a] - v) for a, v in zip(ams, br["fibra"], strict=True)), 0.0001)
     confere("Brasil: maior diferença na parte dos pequenos", 0, max(abs(peq[a] / tot[a] - v) for a, v in zip(ams, br["pequenos"], strict=True)), 0.0001)
-    of = con.execute(f"select * from read_parquet('{(RAIZ / 'data/bronze/total_oficial.parquet').as_posix()}') limit 0").description
+    of = con.execute(f"select * from read_parquet('{(RAIZ / 'data/bronze/total_oficial.parquet').as_posix()}') limit 0").description  # noqa: S608 caminho e colunas fixos no código, sem entrada externa
     nomes = [d[0] for d in of]
     oficial = {int(a) * 100 + int(m): int(v) for a, m, v in con.execute(
-        f"select ano, mes, sum(acessos::bigint) from read_parquet('{(RAIZ / 'data/bronze/total_oficial.parquet').as_posix()}') group by all").fetchall()} if {"ano", "mes", "acessos"} <= set(nomes) else {}
+        f"select ano, mes, sum(acessos::bigint) from read_parquet('{(RAIZ / 'data/bronze/total_oficial.parquet').as_posix()}') group by all").fetchall()} if {"ano", "mes", "acessos"} <= set(nomes) else {}  # noqa: S608 caminho e colunas fixos no código, sem entrada externa
     confere("Anatel: maior diferença para o total oficial", 0, max(abs(oficial.get(a, -1) - tot[a]) for a in ams))
 
     # Mês de referência: o último com 98% do pico de prestadoras de 12 meses.
@@ -70,7 +70,7 @@ def main() -> int:
     ref = ams[ref_i]
 
     mun, uf_t, conc, antes = defaultdict(lambda: [0, 0, 0, Counter()]), defaultdict(lambda: [0, 0, 0]), Counter(), defaultdict(lambda: [0] * 6)
-    for m, u, cnpj, fibra, m2m, n in con.execute(f"select mun, uf, cnpj, fibra, m2m, sum(n) from b where am = {ref} group by all").fetchall():
+    for m, u, cnpj, fibra, m2m, n in con.execute(f"select mun, uf, cnpj, fibra, m2m, sum(n) from b where am = {ref} group by all").fetchall():  # noqa: S608 caminho e colunas fixos no código, sem entrada externa
         _, k, porte = cad[so_digitos(cnpj)]
         p = porte == "Pequeno Porte"
         # Município fica sem M2M (chip em máquina); estado e país ficam com tudo.
@@ -81,7 +81,7 @@ def main() -> int:
         if not m2m:
             mun[m.strip().zfill(7)][3][k] += n
         conc[k] += n
-    for m, am, n in con.execute(f"select mun, am, sum(n) from b where not m2m and am in {tuple(ams[ref_i - 6:ref_i])} group by all").fetchall():
+    for m, am, n in con.execute(f"select mun, am, sum(n) from b where not m2m and am in {tuple(ams[ref_i - 6:ref_i])} group by all").fetchall():  # noqa: S608 caminho e colunas fixos no código, sem entrada externa
         antes[m.strip().zfill(7)][ams.index(am) - ref_i + 6] = n
 
     P = PUB["municipio"]
